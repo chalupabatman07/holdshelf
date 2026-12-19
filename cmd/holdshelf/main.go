@@ -33,6 +33,7 @@ func run() error {
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	logger.Info("starting holdshelf", "version", version, "data_dir", cfg.DataDir)
 
+	// ctx gets a "cancelled" when Ctrl+C (SIGINT) or docker stop (SIGTERM) arrives
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -42,12 +43,14 @@ func run() error {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
+	// ListenAndServer blocks, run it in a goroutine and report its result on a channel
 	serveErr := make(chan error, 1)
 	go func() {
 		logger.Info("listening", "addr", srv.Addr)
 		serveErr <- srv.ListenAndServe()
 	}()
 
+	// Wait for whichever happens first either: the server fails, or a shutdown signal arrives
 	select {
 	case err := <-serveErr:
 		if !errors.Is(err, http.ErrServerClosed) {
@@ -57,6 +60,7 @@ func run() error {
 		logger.Info("shutting down")
 	}
 
+	// Stop accepting new request and give any in flight ones up to 10 seconds to finish
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
