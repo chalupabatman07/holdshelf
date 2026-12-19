@@ -1,0 +1,14 @@
+# Keep the build context small; the Dockerfile builds web/ and Go from source.
+.git
+.vscode
+bin/
+tmp/
+data/
+docs/
+*.log
+.env
+.env.*
+
+web/node_modules/
+web/build/
+web/.svelte-kit/
