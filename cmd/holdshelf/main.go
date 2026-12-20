@@ -12,7 +12,9 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/chalupabatman07/holdshelf/internal/api"
 	"github.com/chalupabatman07/holdshelf/internal/config"
+	"github.com/chalupabatman07/holdshelf/internal/server"
 )
 
 var version = "dev"
@@ -31,6 +33,7 @@ func run() error {
 	}
 
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel}))
+	slog.SetDefault(logger)
 	logger.Info("starting holdshelf", "version", version, "data_dir", cfg.DataDir)
 
 	// ctx gets a "cancelled" when Ctrl+C (SIGINT) or docker stop (SIGTERM) arrives
@@ -39,8 +42,11 @@ func run() error {
 
 	srv := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.Port),
-		Handler:           http.NotFoundHandler(),
+		Handler:           server.New(logger, api.New(logger, nil, version).Routes(), nil),
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
 	}
 
 	// ListenAndServer blocks, run it in a goroutine and report its result on a channel
