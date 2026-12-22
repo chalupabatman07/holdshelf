@@ -1,0 +1,21 @@
+# Build output
+bin/
+tmp/
+build-errors.log
+
+# Local data (SQLite DB and backups)
+data/
+
+# Web
+web/build/
+web/node_modules/
+web/.svelte-kit/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db

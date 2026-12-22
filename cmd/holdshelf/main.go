@@ -14,6 +14,7 @@ import (
 
 	"github.com/chalupabatman07/holdshelf/internal/api"
 	"github.com/chalupabatman07/holdshelf/internal/config"
+	"github.com/chalupabatman07/holdshelf/internal/db"
 	"github.com/chalupabatman07/holdshelf/internal/server"
 )
 
@@ -40,9 +41,15 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	database, err := db.Open(ctx, logger, cfg.DataDir)
+	if err != nil {
+		return fmt.Errorf("open database: %w", err)
+	}
+	defer database.Close()
+
 	srv := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.Port),
-		Handler:           server.New(logger, api.New(logger, nil, version).Routes(), nil),
+		Handler:           server.New(logger, api.New(logger, database, version).Routes(), nil),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
