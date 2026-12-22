@@ -1,0 +1,44 @@
+openapi: 3.1.0
+info:
+  title: Holdshelf API
+  version: 0.0.0
+  description: |
+    The HTTP API between the Holdshelf SPA and the Go server.
+    This file is the contract: Go types (internal/api/gen) and TypeScript types
+    (web/src/lib/api/schema.d.ts) are generated from it with `task gen`.
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: getHealthz
+      summary: Liveness and database check
+      responses:
+        "200":
+          description: The server and database are healthy.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: The server is up but the database check failed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, version, db]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        version:
+          type: string
+          description: Build version injected with -ldflags.
+          examples: ["v0.1.0", "dev"]
+        db:
+          type: string
+          enum: [ok, error]

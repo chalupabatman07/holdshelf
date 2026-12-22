@@ -3,7 +3,9 @@ package db
 import (
 	"context"
 	"database/sql"
+	"embed"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/url"
 	"os"
@@ -13,14 +15,21 @@ import (
 	"github.com/pressly/goose/v3"
 	_ "modernc.org/sqlite" // pure-Go SQLite driver, registers itself as "sqlite"
 
-	"github.com/chalupabatman07/holdshelf/migrations"
+	"github.com/chalupabatman07/holdshelf/internal/db/gen"
 )
+
+//go:embed migrations/*.sql
+var migrationsFS embed.FS
 
 const Filename = "holdshelf.db"
 
 type DB struct {
 	Write *sql.DB
 	Read  *sql.DB
+
+	// Writer and Reader are the sqlc queries bound to each pool
+	Writer *gen.Queries
+	Reader *gen.Queries
 }
 
 func Open(ctx context.Context, logger *slog.Logger, dataDir string) (*DB, error) {
@@ -62,7 +71,7 @@ func Open(ctx context.Context, logger *slog.Logger, dataDir string) (*DB, error)
 	read.SetMaxOpenConns(max(4, runtime.NumCPU()))
 
 	// TODO: initialize the writer and the reader
-	db := &DB{Write: write, Read: read}
+	db := &DB{Write: write, Read: read, Writer: gen.New(write), Reader: gen.New(read)}
 
 	if err := write.PingContext(ctx); err != nil {
 		db.Close()
@@ -91,7 +100,12 @@ func (db *DB) Close() error {
 }
 
 func (db *DB) migrate(ctx context.Context, logger *slog.Logger, dataDir string, existed bool) error {
-	provider, err := goose.NewProvider(goose.DialectSQLite3, db.Write, migrations.FS)
+	sub, err := fs.Sub(migrationsFS, "migrations")
+	if err != nil {
+		return fmt.Errorf("migrations fs: %w", err)
+	}
+
+	provider, err := goose.NewProvider(goose.DialectSQLite3, db.Write, sub)
 	if err != nil {
 		return fmt.Errorf("goose provider: %w", err)
 	}

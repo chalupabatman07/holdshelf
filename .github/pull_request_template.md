@@ -23,6 +23,6 @@
 ## Checklist
 
 - [ ] `task lint` and `task test` pass
-- [ ] Ran `task gen` if I changed `api/openapi.yaml`, `queries/` or `migrations/`
+- [ ] Ran `task gen` if I changed `api/openapi.yaml`, `internal/db/queries/` or `internal/db/migrations/`
 - [ ] New migrations are additive (no editing a migration that has already shipped)
 - [ ] Updated README / ARCHITECTURE.md / an ADR if behaviour or design changed
