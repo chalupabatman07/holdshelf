@@ -1,0 +1,61 @@
+/* web/src/app.css */
+
+/* Sizes include padding and border */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Remove default margins; you'll add spacing on purpose */
+* {
+  margin: 0;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, sans-serif; /* the system UI font */
+  line-height: 1.5; /* readable default */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Media behaves like a block and never overflows its container */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Form controls use your font instead of the browser's */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* Long words wrap instead of breaking the layout */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+/* Nicer line breaks */
+p {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
